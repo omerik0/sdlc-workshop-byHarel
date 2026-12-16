@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, tally, total_votes, vote
+from poll.core import create_poll, results, tally, total_votes, vote
 
 
 def make_poll():
@@ -71,3 +71,54 @@ def test_total_votes_counts_every_vote():
 
 def test_total_votes_is_zero_for_a_new_poll():
     assert total_votes(make_poll()) == 0
+
+
+def poll_with_votes(**votes):
+    """A poll whose options are the keyword names, in order, with these vote counts."""
+    poll = create_poll("Lunch?", list(votes))
+    return {**poll, "votes": dict(votes)}
+
+
+def percents(poll):
+    return [result["percent"] for result in results(poll)]
+
+
+def test_results_give_each_option_its_share_of_the_vote():
+    poll = poll_with_votes(Pizza=3, Sushi=2, Salad=2)
+
+    assert percents(poll) == [42.9, 28.6, 28.6]
+
+
+def test_results_round_an_exact_half_up():
+    poll = poll_with_votes(Pizza=1, Sushi=15)  # 6.25% and 93.75%
+
+    assert percents(poll) == [6.3, 93.8]
+
+
+def test_results_do_not_force_the_total_to_100():
+    poll = poll_with_votes(Pizza=1, Sushi=1, Salad=1)
+
+    assert percents(poll) == [33.3, 33.3, 33.3]
+
+
+def test_results_show_zero_percent_when_nobody_voted():
+    assert percents(make_poll()) == [0.0, 0.0, 0.0]
+
+
+def test_results_keep_the_order_options_were_created_in():
+    poll = poll_with_votes(Pizza=0, Sushi=5, Salad=1)
+
+    assert [(r["option"], r["votes"]) for r in results(poll)] == [
+        ("Pizza", 0),
+        ("Sushi", 5),
+        ("Salad", 1),
+    ]
+
+
+def test_results_leave_the_poll_unchanged():
+    poll = poll_with_votes(Pizza=3, Sushi=1)
+    before = {**poll, "votes": dict(poll["votes"]), "options": list(poll["options"])}
+
+    results(poll)
+
+    assert poll == before

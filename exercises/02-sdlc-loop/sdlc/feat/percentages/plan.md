@@ -96,10 +96,12 @@ Each task leaves the app working and both checks green.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 6 questions
 - [x] /sdlc:plan: 3 tasks
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 of 3
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
 
+- 2026-12-16 19:59 · task 1 RED · `uv run python -m pytest tests/test_core.py -q` → collection error: cannot import name 'results' from poll.core (expected: results() does not exist yet)
+- 2026-12-16 19:59 · task 1 GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 23 passed, lint clean
