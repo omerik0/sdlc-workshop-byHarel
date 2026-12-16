@@ -1,6 +1,7 @@
 """A smoke test of the Streamlit view. Logic is tested in test_core.py; this only checks
 that the UI is wired to it."""
 
+import json
 from pathlib import Path
 
 import pyarrow as pa
@@ -65,3 +66,33 @@ def test_chart_labels_show_each_options_share():
         ("Pizza", 0, "0.0%"),
         ("Sushi", 1, "100.0% 🏆"),
     ]
+
+
+def create_poll_in(app, options):
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input(options)
+    app.button[0].click().run()
+
+
+def test_chart_shows_zero_percent_before_anyone_votes():
+    app = run_app()
+    create_poll_in(app, "Pizza\nSushi")
+
+    assert not app.exception
+    assert [(row["Option"], row["Votes"], row["Label"]) for row in chart_data(app)] == [
+        ("Pizza", 0, "0.0%"),
+        ("Sushi", 0, "0.0%"),
+    ]
+
+
+def test_chart_plots_votes_up_and_labels_each_bar_in_creation_order():
+    app = run_app()
+    create_poll_in(app, "Sushi\nPizza")  # not alphabetical, so a sorted chart would show
+
+    layers = json.loads(app.get("vega_lite_chart")[0].proto.spec)["layer"]
+    text_layers = [layer for layer in layers if layer["mark"]["type"] == "text"]
+
+    assert all(layer["encoding"]["y"]["field"] == "Votes" for layer in layers)
+    assert all(layer["encoding"]["x"]["sort"] is None for layer in layers)
+    assert [layer["encoding"]["text"]["field"] for layer in text_layers] == ["Label"]
+    assert [row["Option"] for row in chart_data(app)] == ["Sushi", "Pizza"]

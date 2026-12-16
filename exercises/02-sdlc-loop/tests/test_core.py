@@ -174,3 +174,26 @@ def test_result_label_adds_a_trophy_for_a_leader():
     poll = poll_with_votes(Pizza=3, Sushi=3, Salad=1)
 
     assert [result_label(r) for r in results(poll)] == ["42.8% 🏆", "42.8% 🏆", "14.2%"]
+
+
+def test_results_keep_an_exact_share_as_is():
+    # Float maths gives 57.99999… for 29/50 and would cut it down to 57.9.
+    assert percents(poll_with_votes(Pizza=29, Sushi=21)) == [58.0, 42.0]
+    assert percents(poll_with_votes(Pizza=11, Sushi=114)) == [8.8, 91.2]
+
+
+def test_every_option_leads_when_all_are_tied():
+    poll = poll_with_votes(Pizza=2, Sushi=2, Salad=2)
+
+    assert leaders(poll) == ["Pizza", "Sushi", "Salad"]
+    assert [result_label(r) for r in results(poll)] == ["33.3% 🏆"] * 3
+
+
+def test_result_label_has_no_trophy_when_nobody_voted():
+    assert [result_label(r) for r in results(make_poll())] == ["0.0%", "0.0%", "0.0%"]
+
+
+def test_result_labels_for_shares_cut_down():
+    poll = poll_with_votes(Pizza=1, Sushi=1, Salad=4)
+
+    assert [result_label(r) for r in results(poll)] == ["16.6%", "16.6%", "66.6% 🏆"]
