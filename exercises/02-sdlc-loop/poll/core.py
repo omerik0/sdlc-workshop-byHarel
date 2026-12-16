@@ -6,7 +6,6 @@ function takes a poll and returns a value or a new poll.
 
 from __future__ import annotations
 
-from decimal import ROUND_DOWN, Decimal
 from typing import TypedDict
 
 
@@ -81,8 +80,9 @@ def results(poll: Poll) -> list[Result]:
 def _percent(votes: int, total: int) -> float:
     if total == 0:
         return 0.0
-    share = Decimal(votes * 100) / Decimal(total)
-    return float(share.quantize(Decimal("0.1"), rounding=ROUND_DOWN))
+    # Whole tenths of a percent, cut down with integer maths: exact for any vote count, and
+    # free of float error and of the global decimal context.
+    return (votes * 1000 // total) / 10
 
 
 def result_label(result: Result) -> str:

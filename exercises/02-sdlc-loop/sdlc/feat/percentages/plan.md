@@ -11,9 +11,11 @@ returns.
 - **`poll/core.py`** gets a `Result` TypedDict (`option`, `votes`, `percent`, `leads`) and a
   `results(poll) -> list[Result]` function, in creation order, built on the existing `tally`
   and `total_votes`.
-  - `percent` is computed with `decimal.Decimal` and cut to one decimal with `ROUND_DOWN`,
-    so the shares never add up to more than 100% (spec #13). Decimal, not float maths, so a
-    share like 28.5 isn't stored as 28.4999… and cut to 28.4.
+  - `percent` is cut down to one decimal, so the shares never add up to more than 100%
+    (spec #13). Built first with `decimal.Decimal` and `ROUND_DOWN`; after review finding #2
+    it is integer floor division, `(votes * 1000 // total) / 10`, which is exact like Decimal
+    but doesn't depend on the global decimal context. Not float maths, which would turn
+    29/50 into 57.9.
   - `leads` is true when the option has the most votes and that number is above zero. It
     compares votes, not rounded percentages, which is what makes spec criterion 7 hold.
   - A small `result_label(result) -> str` builds the text above each bar (`42.8%`, or
@@ -87,8 +89,8 @@ Each task leaves the app working and both checks green.
 - **Reading an Altair chart in `AppTest`.** The chart's data may not be easy to inspect from
   the test API. We'd notice in Task 2 when the wiring test can't find the labels. Fallback:
   assert on the chart's Vega-Lite spec JSON, and lean on the core tests for the label rules.
-- **Rounding with floats.** Float maths can land just under a decimal (28.4999…) and round
-  down to the wrong tenth. Mitigated by Decimal with `ROUND_DOWN` and exact-value tests.
+- **Rounding with floats.** Float maths can land just under a decimal (57.9999…) and round
+  down to the wrong tenth. Mitigated by exact integer maths and exact-value tests.
 - **The 🏆 not rendering in the chart.** Vega draws text with the browser's fonts; emoji
   should work, but only a look in the browser proves it. Checked manually in Tasks 2 and 3.
 - **Labels clipped at the top of the tallest bar.** We'd see it in the browser; fix by
