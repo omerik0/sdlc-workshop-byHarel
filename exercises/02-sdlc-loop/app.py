@@ -49,6 +49,9 @@ bars = alt.Chart(pd.DataFrame(rows)).encode(
         scale=alt.Scale(domain=[0, max(1, most_votes) * 1.2]),
     ),
 )
+# Vega draws text black by default, which disappears on the dark theme (checked in the
+# browser). Streamlit says the theme type can be wrong for a moment while the user switches
+# themes; the next rerun corrects it.
 label_color = "white" if st.context.theme.type == "dark" else "black"
 labels = bars.mark_text(dy=-8, fontSize=14, color=label_color).encode(text="Label")
 st.altair_chart(bars.mark_bar() + labels)
