@@ -1,10 +1,11 @@
 """Streamlit view. Keep it thin: load state, call poll.core, render."""
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from poll import store
-from poll.core import create_poll, tally, total_votes, vote
+from poll.core import create_poll, result_label, results, total_votes, vote
 
 st.set_page_config(page_title="Live Poll", page_icon="🗳️")
 st.title("🗳️ Live Poll")
@@ -34,8 +35,25 @@ with st.form("vote"):
         store.save(vote(poll, choice))
         st.rerun()
 
-results = pd.DataFrame(tally(poll), columns=["Option", "Votes"]).set_index("Option")
-st.bar_chart(results)
+rows = [
+    {"Option": r["option"], "Votes": r["votes"], "Label": result_label(r)} for r in results(poll)
+]
+most_votes = max(row["Votes"] for row in rows)
+bars = alt.Chart(pd.DataFrame(rows)).encode(
+    x=alt.X("Option", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+    # Headroom above the tallest bar, so its label isn't cut off.
+    y=alt.Y(
+        "Votes",
+        axis=alt.Axis(tickMinStep=1),
+        scale=alt.Scale(domain=[0, max(1, most_votes) * 1.2]),
+    ),
+)
+# Vega draws text black by default, which disappears on the dark theme (checked in the
+# browser). Streamlit says the theme type can be wrong for a moment while the user switches
+# themes; the next rerun corrects it.
+label_color = "white" if st.context.theme.type == "dark" else "black"
+labels = bars.mark_text(dy=-8, fontSize=14, color=label_color).encode(text="Label")
+st.altair_chart(bars.mark_bar() + labels)
 st.caption(f"{total_votes(poll)} votes so far")
 
 if st.button("Reset poll"):
