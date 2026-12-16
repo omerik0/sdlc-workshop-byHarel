@@ -3,6 +3,7 @@ that the UI is wired to it."""
 
 from pathlib import Path
 
+import pyarrow as pa
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -43,3 +44,24 @@ def test_invalid_poll_shows_an_error():
 
     assert "two options" in app.error[0].value
     assert store.load() is None
+
+
+def chart_data(app):
+    """The rows behind the results chart: one per bar, with the text drawn above it."""
+    chart = app.get("vega_lite_chart")[0].proto
+    return pa.ipc.open_stream(chart.datasets[0].data.data).read_all().to_pylist()
+
+
+def test_chart_labels_show_each_options_share():
+    app = run_app()
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input("Pizza\nSushi")
+    app.button[0].click().run()
+
+    app.radio[0].set_value("Sushi")
+    app.button[0].click().run()
+
+    assert [(row["Option"], row["Votes"], row["Label"]) for row in chart_data(app)] == [
+        ("Pizza", 0, "0.0%"),
+        ("Sushi", 1, "100.0%"),
+    ]

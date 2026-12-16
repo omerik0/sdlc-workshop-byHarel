@@ -71,3 +71,8 @@ def _percent(votes: int, total: int) -> float:
         return 0.0
     share = Decimal(votes * 100) / Decimal(total)
     return float(share.quantize(Decimal("0.1"), rounding=ROUND_DOWN))
+
+
+def result_label(result: Result) -> str:
+    """The text drawn above an option's bar: its share with one decimal, like `42.8%`."""
+    return f"{result['percent']:.1f}%"

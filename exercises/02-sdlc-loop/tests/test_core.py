@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, results, tally, total_votes, vote
+from poll.core import create_poll, result_label, results, tally, total_votes, vote
 
 
 def make_poll():
@@ -129,3 +129,9 @@ def test_results_leave_the_poll_unchanged():
     results(poll)
 
     assert poll == before
+
+
+def test_result_label_shows_one_decimal_and_a_percent_sign():
+    poll = poll_with_votes(Pizza=3, Sushi=2, Salad=0)
+
+    assert [result_label(r) for r in results(poll)] == ["60.0%", "40.0%", "0.0%"]

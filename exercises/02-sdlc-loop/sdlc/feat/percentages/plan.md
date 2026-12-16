@@ -98,7 +98,7 @@ Each task leaves the app working and both checks green.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 6 questions
 - [x] /sdlc:plan: 3 tasks
-- [x] /sdlc:build: task 1 of 3
+- [x] /sdlc:build: tasks 1–2 of 3
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -109,3 +109,6 @@ Each task leaves the app working and both checks green.
 - 2026-12-16 19:59 · task 1 GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 23 passed, lint clean
 - 2026-12-16 20:04 · task 1 (round down) RED · `uv run python -m pytest tests/test_core.py -q` → 3 failed, 15 passed (expected: code still rounds to the nearest, e.g. [16.7, 16.7, 66.7] instead of [16.6, 16.6, 66.6])
 - 2026-12-16 20:05 · task 1 (round down) GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 24 passed, lint clean
+- 2026-12-16 20:07 · task 2 RED · `uv run python -m pytest -q` → collection error: cannot import name 'result_label' (expected); `uv run python -m pytest tests/test_app.py -q` → 1 failed, 2 passed: KeyError 'Label', today's chart has no labels (expected)
+- 2026-12-16 20:08 · task 2 GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 26 passed, lint clean
+- 2026-12-16 20:08 · task 2 manual · browser preview, poll Pizza 3 / Sushi 2 / Salad 2 → labels 42.8% / 28.5% / 28.5% above the bars. First look found dark labels on the dark theme, the top label touching the edge and rotated option names; fixed (theme-aware label colour, 20% Y headroom, labelAngle 0), suite re-run → 26 passed, lint clean
