@@ -86,13 +86,20 @@ def percents(poll):
 def test_results_give_each_option_its_share_of_the_vote():
     poll = poll_with_votes(Pizza=3, Sushi=2, Salad=2)
 
-    assert percents(poll) == [42.9, 28.6, 28.6]
+    assert percents(poll) == [42.8, 28.5, 28.5]
 
 
-def test_results_round_an_exact_half_up():
+def test_results_round_down_never_up():
     poll = poll_with_votes(Pizza=1, Sushi=15)  # 6.25% and 93.75%
 
-    assert percents(poll) == [6.3, 93.8]
+    assert percents(poll) == [6.2, 93.7]
+
+
+def test_results_never_add_up_to_more_than_100():
+    poll = poll_with_votes(Pizza=1, Sushi=1, Salad=4)  # to the nearest: 16.7 + 16.7 + 66.7
+
+    assert percents(poll) == [16.6, 16.6, 66.6]
+    assert sum(percents(poll)) <= 100
 
 
 def test_results_do_not_force_the_total_to_100():

@@ -6,7 +6,7 @@ function takes a poll and returns a value or a new poll.
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, Decimal
 from typing import TypedDict
 
 
@@ -55,8 +55,9 @@ def total_votes(poll: Poll) -> int:
 def results(poll: Poll) -> list[Result]:
     """Each option's votes and share of the vote, in the order the options were created.
 
-    The share is a percentage with one decimal, exact halves rounded up (6.25 -> 6.3). With
-    no votes yet, every option is at 0.0.
+    The share is a percentage cut down to one decimal (6.25 -> 6.2, 42.857 -> 42.8), never
+    rounded up, so the shares never add up to more than 100. With no votes yet, every option
+    is at 0.0.
     """
     total = total_votes(poll)
     return [
@@ -69,4 +70,4 @@ def _percent(votes: int, total: int) -> float:
     if total == 0:
         return 0.0
     share = Decimal(votes * 100) / Decimal(total)
-    return float(share.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+    return float(share.quantize(Decimal("0.1"), rounding=ROUND_DOWN))
