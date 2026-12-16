@@ -44,7 +44,6 @@ bars = alt.Chart(pd.DataFrame(rows)).encode(
     # Headroom above the tallest bar, so its label isn't cut off.
     y=alt.Y(
         "Votes",
-        title="Votes",
         axis=alt.Axis(tickMinStep=1),
         scale=alt.Scale(domain=[0, max(1, most_votes) * 1.2]),
     ),

@@ -103,7 +103,7 @@ Each task leaves the app working and both checks green.
 - [x] /sdlc:build: 3 of 3 tasks, one commit each (plus the round-down fix)
 - [x] /sdlc:test: 13 criteria + 8 edge cases mapped, 4 gaps closed (+2 optional tests), each new guard proven by a mutation
 - [x] /sdlc:review: 7 findings (6 from the reviewer, 1 from the user): 6 fixed, 1 won't fix, 0 rejected
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: 1 small simplification (redundant axis title), no behavior change, no test edited
 
 ## Test evidence
 
@@ -123,3 +123,4 @@ Each task leaves the app working and both checks green.
 - 2026-12-16 20:20 · /sdlc:test · `uv run python -m pytest -q && uv run python -m ruff check .` → 38 passed, lint clean. Noted for /sdlc:review: `use_container_width` in app.py logs a Streamlit deprecation warning (removal announced after 2025-12-31)
 - 2026-12-16 20:31 · /sdlc:review fixes · `uv run python -m pytest -q && uv run python -m ruff check .` → 38 passed, lint clean after each of the 6 fix commits (da4ba9e, 3a6ce51, 3d1ea40, eb35aa3, 00b1704, d5fc5de)
 - 2026-12-16 20:32 · Y axis starts at 0 (user request) · added `test_chart_vote_axis_starts_at_zero_with_room_above_the_tallest_bar` → passes; mutation: axis domain starting at -1 → 1 failed (that test only), restored with `git checkout`; `uv run python -m pytest -q && uv run python -m ruff check .` → 39 passed, lint clean
+- 2026-12-16 20:36 · /sdlc:code-simplify · started green (39 passed); dropped the redundant `title="Votes"` on the Y axis (Vega-Lite titles it from the field name; browser shows "Y-axis titled 'Votes' … from 0"); `uv run python -m pytest -q && uv run python -m ruff check .` → 39 passed, lint clean. Considered and kept: the repeated chart-spec parsing in two app tests (DAMP tests read better self-contained), `pd.DataFrame(rows)` (inline Altair values would change how the chart ships its data and what the wiring tests read)
