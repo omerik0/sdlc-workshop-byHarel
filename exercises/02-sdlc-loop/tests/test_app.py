@@ -48,7 +48,11 @@ def test_invalid_poll_shows_an_error():
 
 
 def chart_data(app):
-    """The rows behind the results chart: one per bar, with the text drawn above it."""
+    """The rows behind the results chart: one per bar, with the text drawn above it.
+
+    This decodes Streamlit's internal chart message, not a public test API: if it breaks
+    after a Streamlit upgrade while the app still works, look here first.
+    """
     chart = app.get("vega_lite_chart")[0].proto
     return pa.ipc.open_stream(chart.datasets[0].data.data).read_all().to_pylist()
 
