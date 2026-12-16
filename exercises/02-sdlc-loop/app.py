@@ -51,7 +51,7 @@ bars = alt.Chart(pd.DataFrame(rows)).encode(
 )
 label_color = "white" if st.context.theme.type == "dark" else "black"
 labels = bars.mark_text(dy=-8, fontSize=14, color=label_color).encode(text="Label")
-st.altair_chart(bars.mark_bar() + labels, use_container_width=True)
+st.altair_chart(bars.mark_bar() + labels)
 st.caption(f"{total_votes(poll)} votes so far")
 
 if st.button("Reset poll"):
