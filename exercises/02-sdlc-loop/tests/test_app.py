@@ -63,5 +63,5 @@ def test_chart_labels_show_each_options_share():
 
     assert [(row["Option"], row["Votes"], row["Label"]) for row in chart_data(app)] == [
         ("Pizza", 0, "0.0%"),
-        ("Sushi", 1, "100.0%"),
+        ("Sushi", 1, "100.0% 🏆"),
     ]

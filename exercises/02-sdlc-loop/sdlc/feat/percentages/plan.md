@@ -98,7 +98,7 @@ Each task leaves the app working and both checks green.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 6 questions
 - [x] /sdlc:plan: 3 tasks
-- [x] /sdlc:build: tasks 1–2 of 3
+- [x] /sdlc:build: 3 of 3 tasks, one commit each (plus the round-down fix)
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -112,3 +112,7 @@ Each task leaves the app working and both checks green.
 - 2026-12-16 20:07 · task 2 RED · `uv run python -m pytest -q` → collection error: cannot import name 'result_label' (expected); `uv run python -m pytest tests/test_app.py -q` → 1 failed, 2 passed: KeyError 'Label', today's chart has no labels (expected)
 - 2026-12-16 20:08 · task 2 GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 26 passed, lint clean
 - 2026-12-16 20:08 · task 2 manual · browser preview, poll Pizza 3 / Sushi 2 / Salad 2 → labels 42.8% / 28.5% / 28.5% above the bars. First look found dark labels on the dark theme, the top label touching the edge and rotated option names; fixed (theme-aware label colour, 20% Y headroom, labelAngle 0), suite re-run → 26 passed, lint clean
+- 2026-12-16 20:14 · task 3 RED · `uv run python -m pytest -q` → 7 failed, 25 passed (expected: KeyError 'leads' in 5 core tests, no 🏆 in the label test and the app chart test)
+- 2026-12-16 20:16 · task 3 GREEN · `uv run python -m pytest -q && uv run python -m ruff check .` → 32 passed, lint clean. The Task 2 label test now expects `60.0% 🏆` for its leading option (spec #11), not `60.0%`
+- 2026-12-16 20:16 · task 3 manual · browser preview: clear leader → `60.0% 🏆` on Pizza only; tie Pizza 6 / Sushi 6 / Salad 2 → `42.8% 🏆`, `42.8% 🏆`, `14.2%`; new poll → `0.0%` on every bar, no 🏆
+- 2026-12-16 20:16 · checkpoint · spec criteria → tests: #1 give_each_option_its_share · #2 round_down_never_up · #3 do_not_force_the_total_to_100 · #4 show_zero_percent_when_nobody_voted + nobody_leads_when_nobody_voted · #5 option_with_most_votes_leads · #6 every_option_tied_on_most_votes_leads · #7 leader_is_decided_by_votes_not_by_the_rounded_percent · #8 option_with_no_votes_does_not_lead · #9 keep_the_order_options_were_created_in · #10 leave_the_poll_unchanged · #11 result_label_shows_one_decimal… + result_label_adds_a_trophy… + chart_labels_show_each_options_share (Y axis = votes checked in the browser) · #12 full suite + ruff · #13 never_add_up_to_more_than_100

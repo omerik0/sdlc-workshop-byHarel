@@ -134,4 +134,43 @@ def test_results_leave_the_poll_unchanged():
 def test_result_label_shows_one_decimal_and_a_percent_sign():
     poll = poll_with_votes(Pizza=3, Sushi=2, Salad=0)
 
-    assert [result_label(r) for r in results(poll)] == ["60.0%", "40.0%", "0.0%"]
+    assert [result_label(r) for r in results(poll)] == ["60.0% 🏆", "40.0%", "0.0%"]
+
+
+def leaders(poll):
+    return [result["option"] for result in results(poll) if result["leads"]]
+
+
+def test_the_option_with_most_votes_leads():
+    poll = poll_with_votes(Pizza=3, Sushi=2, Salad=2)
+
+    assert leaders(poll) == ["Pizza"]
+
+
+def test_every_option_tied_on_most_votes_leads():
+    poll = poll_with_votes(Pizza=3, Sushi=1, Salad=3)
+
+    assert leaders(poll) == ["Pizza", "Salad"]
+
+
+def test_nobody_leads_when_nobody_voted():
+    assert leaders(make_poll()) == []
+
+
+def test_the_leader_is_decided_by_votes_not_by_the_rounded_percent():
+    poll = poll_with_votes(Pizza=1001, Sushi=1000, Salad=999)
+
+    assert percents(poll) == [33.3, 33.3, 33.3]
+    assert leaders(poll) == ["Pizza"]
+
+
+def test_an_option_with_no_votes_does_not_lead():
+    poll = poll_with_votes(Pizza=0, Sushi=4)
+
+    assert [(r["percent"], r["leads"]) for r in results(poll)] == [(0.0, False), (100.0, True)]
+
+
+def test_result_label_adds_a_trophy_for_a_leader():
+    poll = poll_with_votes(Pizza=3, Sushi=3, Salad=1)
+
+    assert [result_label(r) for r in results(poll)] == ["42.8% 🏆", "42.8% 🏆", "14.2%"]
