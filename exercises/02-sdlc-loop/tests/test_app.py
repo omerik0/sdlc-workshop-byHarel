@@ -57,11 +57,15 @@ def chart_data(app):
     return pa.ipc.open_stream(chart.datasets[0].data.data).read_all().to_pylist()
 
 
+def create_poll_in(app, options):
+    app.text_input[0].input("Lunch?")
+    app.text_area[0].input(options)
+    app.button[0].click().run()
+
+
 def test_chart_labels_show_each_options_share():
     app = run_app()
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input("Pizza\nSushi")
-    app.button[0].click().run()
+    create_poll_in(app, "Pizza\nSushi")
 
     app.radio[0].set_value("Sushi")
     app.button[0].click().run()
@@ -70,12 +74,6 @@ def test_chart_labels_show_each_options_share():
         ("Pizza", 0, "0.0%"),
         ("Sushi", 1, "100.0% 🏆"),
     ]
-
-
-def create_poll_in(app, options):
-    app.text_input[0].input("Lunch?")
-    app.text_area[0].input(options)
-    app.button[0].click().run()
 
 
 def test_chart_shows_zero_percent_before_anyone_votes():
