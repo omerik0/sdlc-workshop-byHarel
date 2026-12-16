@@ -102,7 +102,7 @@ Each task leaves the app working and both checks green.
 - [x] /sdlc:plan: 3 tasks
 - [x] /sdlc:build: 3 of 3 tasks, one commit each (plus the round-down fix)
 - [x] /sdlc:test: 13 criteria + 8 edge cases mapped, 4 gaps closed (+2 optional tests), each new guard proven by a mutation
-- [ ] /sdlc:review
+- [x] /sdlc:review: 7 findings (6 from the reviewer, 1 from the user): 6 fixed, 1 won't fix, 0 rejected
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -121,3 +121,4 @@ Each task leaves the app working and both checks green.
 - 2026-12-16 20:20 · /sdlc:test gap pass · test-engineer agent mapped 13 criteria + 8 edge cases: gaps in #11 (Y axis only checked by eye), #9 in the chart (bar order unguarded), #4 on screen (chart before the first vote untested), rounding (no guard against float maths). Added `test_chart_plots_votes_up_and_labels_each_bar_in_creation_order`, `test_chart_shows_zero_percent_before_anyone_votes`, `test_results_keep_an_exact_share_as_is`, plus optional `test_every_option_leads_when_all_are_tied`, `test_result_label_has_no_trophy_when_nobody_voted`, `test_result_labels_for_shares_cut_down` → all pass on the current code
 - 2026-12-16 20:20 · /sdlc:test mutation check · float maths in `_percent` → 1 failed (`test_results_keep_an_exact_share_as_is`: [57.9, 42.0] != [58.0, 42.0]); `sort=None` removed from the chart → 1 failed (`test_chart_plots_votes_up_and_labels_each_bar_in_creation_order`); code restored with `git checkout`
 - 2026-12-16 20:20 · /sdlc:test · `uv run python -m pytest -q && uv run python -m ruff check .` → 38 passed, lint clean. Noted for /sdlc:review: `use_container_width` in app.py logs a Streamlit deprecation warning (removal announced after 2025-12-31)
+- 2026-12-16 20:31 · /sdlc:review fixes · `uv run python -m pytest -q && uv run python -m ruff check .` → 38 passed, lint clean after each of the 6 fix commits (da4ba9e, 3a6ce51, 3d1ea40, eb35aa3, 00b1704, d5fc5de)
