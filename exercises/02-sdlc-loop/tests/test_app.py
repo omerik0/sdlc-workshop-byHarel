@@ -98,3 +98,16 @@ def test_chart_plots_votes_up_and_labels_each_bar_in_creation_order():
     assert all(layer["encoding"]["x"]["sort"] is None for layer in layers)
     assert [layer["encoding"]["text"]["field"] for layer in text_layers] == ["Label"]
     assert [row["Option"] for row in chart_data(app)] == ["Sushi", "Pizza"]
+
+
+def test_chart_vote_axis_starts_at_zero_with_room_above_the_tallest_bar():
+    app = run_app()
+    create_poll_in(app, "Pizza\nSushi")
+    app.radio[0].set_value("Sushi")
+    app.button[0].click().run()
+
+    layers = json.loads(app.get("vega_lite_chart")[0].proto.spec)["layer"]
+    domains = [layer["encoding"]["y"]["scale"]["domain"] for layer in layers]
+
+    assert all(bottom == 0 for bottom, _ in domains)
+    assert all(top > 1 for _, top in domains)  # Sushi's 1 vote isn't drawn at the very top

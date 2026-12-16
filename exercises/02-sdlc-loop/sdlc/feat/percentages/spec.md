@@ -5,6 +5,9 @@ Status: Approved (2026-12-16)
 Amended 2026-12-16, approved by the user during `/sdlc:build`: percentages are rounded
 *down*, so they never add up to more than 100%. Criteria 1, 2, 7 and 11 changed; 13 is new.
 
+Clarified 2026-12-16 at the user's request after `/sdlc:review`: criterion 11 now says the
+vote axis starts at 0, never below.
+
 ## Objective
 
 Someone looking at a poll should see at a glance who is leading and by how much, not just raw
@@ -51,8 +54,8 @@ Out of scope:
    it shows 0.0% and does not lead.
 9. Results are always listed in the order the options were created, whatever the votes.
 10. Computing results never changes the poll passed in.
-11. Given a poll with votes, when the app renders, then the chart's Y axis is the vote count
-    and each bar's label is its percentage with one decimal (`42.8%`), with ` 🏆` appended for
+11. Given a poll with votes, when the app renders, then the chart's Y axis is the vote count,
+    starting at 0 and never below, and each bar's label is its percentage with one decimal (`42.8%`), with ` 🏆` appended for
     every leading option (`42.8% 🏆`).
 12. All existing tests still pass, and `ruff check .` is clean.
 13. The percentages never add up to more than 100%. Given votes 1, 1 and 4, when results are
@@ -70,7 +73,7 @@ Out of scope:
 | Same rounded %, different votes | The option with more votes leads alone | The user's rule: decide on the exact share; equal exact shares mean equal votes |
 | Result order | Creation order | Bars don't jump around on every vote; the 🏆 already marks the leader |
 | Where the 🏆 goes | Next to the percentage above the leader's bar | Everything about an option sits in one place |
-| Y axis | Number of votes | Unchanged from today; percentages live in the labels |
+| Y axis | Number of votes, starting at 0 | Unchanged from today; percentages live in the labels. Votes can't be negative, so the axis never goes below 0 |
 
 ## Open questions
 
