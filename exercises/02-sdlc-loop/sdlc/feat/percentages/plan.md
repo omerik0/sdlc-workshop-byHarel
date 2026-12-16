@@ -1,0 +1,105 @@
+# Plan: Percentages and a winner
+
+Spec: [spec.md](spec.md)
+
+## Approach
+
+Follow the conventions in `CLAUDE.md`: every rule lives in `poll/core.py` as a pure function
+over plain data, tested first in `tests/test_core.py`; `app.py` only draws what `poll.core`
+returns.
+
+- **`poll/core.py`** gets a `Result` TypedDict (`option`, `votes`, `percent`, `leads`) and a
+  `results(poll) -> list[Result]` function, in creation order, built on the existing `tally`
+  and `total_votes`.
+  - `percent` is computed with `decimal.Decimal` and rounded to one decimal with
+    `ROUND_HALF_UP`. Python's `round()` rounds halves to even and floats can't hold most
+    decimals exactly, so `round(6.25, 1)` gives `6.2`; Decimal gives the `6.3` the spec asks for.
+  - `leads` is true when the option has the most votes and that number is above zero. It
+    compares votes, not rounded percentages, which is what makes spec criterion 7 hold.
+  - A small `result_label(result) -> str` builds the text above each bar (`42.9%`, or
+    `42.9% 🏆`), so the 🏆 rule is unit-tested in core and the view stays free of rules.
+- **`app.py`** replaces `st.bar_chart` with an Altair chart (Altair ships with Streamlit, no
+  new dependency): bars with `y` = votes and `x` = option in creation order, plus a text layer
+  that writes `result_label` above each bar. The "X votes so far" caption is unchanged.
+- **`tests/test_app.py`** gets one wiring check: after a vote, the rendered chart carries the
+  labels that `poll.core` produced.
+
+Each task leaves the app working and both checks green.
+
+## Tasks
+
+### Task 1: Each option's percentage, computed in core
+
+- Acceptance criteria: spec #1 (3/2/2 → 42.9, 28.6, 28.6), #2 (1 of 16 → 6.3, half up),
+  #3 (1/1/1 → 33.3 each, total 99.9 left alone), #4 percent half (zero votes → 0.0 for all,
+  no division error), #9 (creation order), #10 (input poll unchanged).
+- Test that proves it: new tests in `tests/test_core.py`, written first and seen failing:
+  `test_results_give_each_option_its_share_of_the_vote`,
+  `test_results_round_an_exact_half_up`,
+  `test_results_do_not_force_the_total_to_100`,
+  `test_results_show_zero_percent_when_nobody_voted`,
+  `test_results_keep_the_order_options_were_created_in`,
+  `test_results_leave_the_poll_unchanged`.
+- Files: `poll/core.py`, `tests/test_core.py`.
+- Size: S.
+
+### Task 2: Percentage labels above the bars
+
+- Acceptance criteria: spec #11, percentage half: the chart's Y axis is the vote count and
+  each bar shows its percentage with one decimal (`42.9%`). Bars stay in creation order.
+- Test that proves it: `test_result_label_shows_one_decimal_and_a_percent_sign` in
+  `tests/test_core.py`; in `tests/test_app.py`, `test_chart_labels_show_each_options_share`
+  (vote, then the rendered chart's data holds `0.0%` and `100.0%`). Manual check in the
+  browser preview that the labels sit above the bars.
+- Files: `poll/core.py`, `tests/test_core.py`, `app.py`, `tests/test_app.py`.
+- Size: M. Goes second because it carries the main unknown (Altair inside `AppTest`): if
+  that breaks, we find out before the 🏆 work depends on it.
+
+### Task 3: The leader gets a 🏆
+
+- Acceptance criteria: spec #4 trophy half (zero votes → nobody leads), #5 (single leader),
+  #6 (tie on most votes → all lead), #7 (2,001 votes, 1,001 vs 1,000 → both 50.0%, only the
+  1,001 leads), #8 (an option with 0 votes in a voted poll doesn't lead), #11 trophy half
+  (`42.9% 🏆` on every leader's label).
+- Test that proves it: in `tests/test_core.py`, written first:
+  `test_the_option_with_most_votes_leads`,
+  `test_every_option_tied_on_most_votes_leads`,
+  `test_nobody_leads_when_nobody_voted`,
+  `test_the_leader_is_decided_by_votes_not_by_the_rounded_percent`,
+  `test_an_option_with_no_votes_does_not_lead`,
+  `test_result_label_adds_a_trophy_for_a_leader`.
+  Extend the Task 2 app check to expect the 🏆 on the leading bar. Manual check in the
+  browser: a tie shows two trophies, an empty poll shows none.
+- Files: `poll/core.py`, `tests/test_core.py`, `tests/test_app.py` (and `app.py` only if the
+  label wiring needs it).
+- Size: S–M.
+
+### Checkpoint: after Task 3
+
+- Full suite and lint green: `uv run python -m pytest -q` and `uv run python -m ruff check .`
+- In the browser: an empty poll, a clear leader, and a tie all look as the spec says.
+- Every spec success criterion (1–12) maps to a named test above.
+
+## Risks
+
+- **Reading an Altair chart in `AppTest`.** The chart's data may not be easy to inspect from
+  the test API. We'd notice in Task 2 when the wiring test can't find the labels. Fallback:
+  assert on the chart's Vega-Lite spec JSON, and lean on the core tests for the label rules.
+- **Rounding with floats.** `round()` and float maths would turn 6.25 into 6.2. Mitigated by
+  Decimal with `ROUND_HALF_UP` and the explicit 1-of-16 test.
+- **The 🏆 not rendering in the chart.** Vega draws text with the browser's fonts; emoji
+  should work, but only a look in the browser proves it. Checked manually in Tasks 2 and 3.
+- **Labels clipped at the top of the tallest bar.** We'd see it in the browser; fix by
+  padding the Y scale.
+
+## SDLC command coverage
+
+- [x] /sdlc:spec: approved 2026-12-16 after 6 questions
+- [x] /sdlc:plan: 3 tasks
+- [ ] /sdlc:build
+- [ ] /sdlc:test
+- [ ] /sdlc:review
+- [ ] /sdlc:code-simplify
+
+## Test evidence
+
